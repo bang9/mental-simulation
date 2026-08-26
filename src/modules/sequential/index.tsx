@@ -1,49 +1,66 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  FeedbackFlash,
-  MemorizeBar,
-  OptionCard,
-  TrialHeader,
-  Veil,
-  useCountdownWidth,
-} from '../../components/ui/trial';
+import type { ReactNode } from 'react';
+import { FeedbackFlash, OptionCard, ProblemPanel, TrialHeader } from '../../components/ui/trial';
 import { useT } from '../../i18n';
 import type { Dict } from '../../i18n';
 import type { ModuleDef, ModuleRunnerProps, TrialOutcome } from '../../lib/types';
 import { TRIAL_COUNT, generateTrials } from './generate';
 import type { Op, SeqTrial, VarName } from './generate';
 
-/** Encoding time tracks the load: difficulty 3 adds a fourth variable to hold. */
-const MEMORIZE_MS: Record<number, number> = { 1: 3500, 2: 4000, 3: 4800 };
-const OP_MS = 2400;
 const FEEDBACK_MS = 600;
 
 const T: Dict<{
   primer: string;
+  eyebrow: string;
+  practiceEyebrow: string;
+  practiceIntro: string;
   start: string;
-  applyNow: string;
-  step: (i: number, n: number) => string;
+  steps: string;
+  runHint: string;
   question: string;
   pick: string;
   optionLabel: (i: number) => string;
+  practiceRight: string;
+  practiceWrong: string;
+  traceTitle: string;
+  traceEnd: string;
+  startReal: string;
 }> = {
   en: {
-    primer: 'The arithmetic stays trivial on purpose — the work is holding the values.',
-    start: 'Starting values',
-    applyNow: 'Apply it to the values you are holding now.',
-    step: (i, n) => `Update ${i} of ${n}`,
-    question: 'Final state',
-    pick: 'Pick the row that matches your values after the last update.',
+    primer: 'The arithmetic stays trivial on purpose — the work is carrying the values.',
+    eyebrow: 'The program — it stays on screen',
+    practiceEyebrow: 'Practice — not scored',
+    practiceIntro:
+      'A warm-up so the mechanic is clear. Nothing gets hidden: the starting values and every line stay on screen. Run the lines top to bottom against the values as they are at that moment, and pick where you end up.',
+    start: 'Start',
+    steps: 'Then, in order',
+    runHint: 'Reading it again will not help — run it once in your head. Time counts.',
+    question: 'Final values',
+    pick: 'Run the lines top to bottom, then pick the row you end on.',
     optionLabel: (i) => `Option ${i}`,
+    practiceRight: 'That is it. Here is the same program, one line at a time.',
+    practiceWrong: 'Not quite. Here is the same program, one line at a time.',
+    traceTitle: 'How it runs',
+    traceEnd: 'That last row is the answer. In the real trials you never see these middle values.',
+    startReal: 'Start the real trials',
   },
   ko: {
     primer: '계산은 일부러 쉽게 냈어요. 어려운 건 값을 끝까지 들고 가는 쪽입니다.',
-    start: '시작 값',
-    applyNow: '지금 들고 있는 값에 적용하세요.',
-    step: (i, n) => `${n}개 중 ${i}번째 갱신`,
-    question: '최종 상태',
-    pick: '마지막 갱신까지 끝낸 값과 같은 줄을 고르세요.',
+    eyebrow: '프로그램 — 계속 화면에 있어요',
+    practiceEyebrow: '연습 — 점수에 안 들어가요',
+    practiceIntro:
+      '어떻게 푸는지 감 잡는 연습이에요. 아무것도 안 가립니다. 시작 값도 각 줄도 계속 화면에 있어요. 위에서부터 한 줄씩, 그 시점의 값으로 계산해서 최종 값을 고르면 됩니다.',
+    start: '시작',
+    steps: '그다음, 위에서부터 순서대로',
+    runHint: '다시 읽어도 안 풀려요. 머릿속에서 한 번에 굴리세요. 시간도 점수에 들어갑니다.',
+    question: '최종 값',
+    pick: '위에서부터 한 줄씩 실행한 결과와 같은 줄을 고르세요.',
     optionLabel: (i) => `${i}번`,
+    practiceRight: '맞았어요. 같은 프로그램을 한 줄씩 돌려볼게요.',
+    practiceWrong: '아쉽네요. 같은 프로그램을 한 줄씩 돌려볼게요.',
+    traceTitle: '이렇게 돌아가요',
+    traceEnd: '맨 아래 줄이 정답이에요. 본 문제에서는 이 중간 값들을 보여주지 않습니다.',
+    startReal: '본 문제 시작',
   },
 };
 
@@ -58,85 +75,46 @@ const VAR_TONE: Record<VarName, string> = {
   D: 'text-good-strong',
 };
 
-function ValueCard({ name, value, tone }: { name: VarName; value: number; tone: string }) {
+function V({ name }: { name: VarName }) {
+  return <span className={`font-700 ${VAR_TONE[name]}`}>{name}</span>;
+}
+
+/** `A = 2` — one of the printed starting values. */
+function InitLine({ name, value }: { name: VarName; value: number }) {
   return (
-    <div className="flex flex-1 flex-col items-center gap-1 rounded-xl border border-line bg-surface py-5">
-      <span className={`font-mono text-xs tracking-widest uppercase ${tone}`}>{name}</span>
-      <span className="font-display text-4xl font-700 tabular-nums">{value}</span>
-    </div>
+    <p className="font-mono text-base sm:text-lg">
+      <V name={name} />
+      <span className="mx-2 text-muted">=</span>
+      <span className="tabular-nums">{value}</span>
+    </p>
   );
 }
 
-/** The variable letters stay on screen while values are hidden — structure, no answers. */
-function GhostRow({ vars, active }: { vars: VarName[]; active: VarName[] }) {
+/** `A = A + C` — one assignment, exactly as it will be evaluated. */
+function OpLine({ op, vars }: { op: Op; vars: VarName[] }) {
   return (
-    <div className="flex justify-center gap-2">
-      {vars.map((name) => {
-        const lit = active.includes(name);
-        return (
-          <span
-            key={name}
-            className={`rounded-lg border px-3 py-1 font-mono text-xs transition-colors ${
-              lit ? `border-current ${VAR_TONE[name]}` : 'border-line text-muted'
-            }`}
-          >
-            {name}
-          </span>
-        );
-      })}
-    </div>
-  );
-}
-
-function opVars(op: Op, vars: VarName[]): VarName[] {
-  const names = [vars[op.target], vars[op.left]];
-  if (op.right.kind === 'var') names.push(vars[op.right.idx]);
-  return names;
-}
-
-function Formula({ op, vars }: { op: Op; vars: VarName[] }) {
-  const V = ({ name }: { name: VarName }) => (
-    <span className={`font-700 ${VAR_TONE[name]}`}>{name}</span>
-  );
-  return (
-    <p className="font-mono text-3xl tracking-tight sm:text-4xl">
+    <span className="font-mono text-base sm:text-lg">
       <V name={vars[op.target]} />
-      <span className="mx-3 text-muted">=</span>
+      <span className="mx-2 text-muted">=</span>
       <V name={vars[op.left]} />
-      <span className="mx-2.5 text-muted">{op.sign}</span>
+      <span className="mx-2 text-muted">{op.sign}</span>
       {op.right.kind === 'var' ? (
         <V name={vars[op.right.idx]} />
       ) : (
         <span className="tabular-nums">{op.right.value}</span>
       )}
-    </p>
+    </span>
   );
 }
 
-/** One update, faded in and timed out. Remounted per step via key. */
-function OpStep({ op, vars, ms }: { op: Op; vars: VarName[]; ms: number }) {
-  const [shown, setShown] = useState(false);
-  const bar = useCountdownWidth(ms);
-  useEffect(() => {
-    const raf = requestAnimationFrame(() => setShown(true));
-    return () => cancelAnimationFrame(raf);
-  }, []);
+function NumberedLine({ n, children }: { n: number; children: ReactNode }) {
   return (
-    <div className="flex flex-col items-center gap-6">
-      <GhostRow vars={vars} active={opVars(op, vars)} />
-      <div
-        className="transition-all duration-300 ease-out"
-        style={{ opacity: shown ? 1 : 0, transform: shown ? 'none' : 'translateY(6px)' }}
-      >
-        <Formula op={op} vars={vars} />
-      </div>
-      <div className="h-0.5 w-40 overflow-hidden rounded-full bg-line">
-        <div
-          className="h-full rounded-full bg-cobalt transition-[width] ease-linear"
-          style={{ width: bar.width, transitionDuration: `${bar.transitionMs}ms` }}
-        />
-      </div>
-    </div>
+    <li className="flex items-baseline gap-3">
+      <span className="w-4 shrink-0 text-right font-mono text-[11px] text-muted tabular-nums">
+        {n}
+      </span>
+      {children}
+    </li>
   );
 }
 
@@ -157,7 +135,174 @@ function StateRow({ vars, state }: { vars: VarName[]; state: number[] }) {
   );
 }
 
-type Phase = 'memorize' | 'ops' | 'answer';
+/** Values inline, e.g. `A 3, B 8`. Used in the practice trace only. */
+function StateInline({ vars, state }: { vars: VarName[]; state: number[] }) {
+  return (
+    <span className="font-mono text-sm">
+      {vars.map((name, i) => (
+        <span key={name}>
+          {i > 0 && <span className="text-muted">, </span>}
+          <span className={VAR_TONE[name]}>{name}</span>{' '}
+          <span className="tabular-nums">{state[i]}</span>
+        </span>
+      ))}
+    </span>
+  );
+}
+
+/** Starting values + the full listing — the entire program, all of it, at once. */
+function ProgramBody({ trial, hint }: { trial: SeqTrial; hint?: string }) {
+  const t = useT(T);
+  return (
+    <div className="space-y-6">
+      <div>
+        <p className="mb-3 font-mono text-[11px] tracking-widest text-muted uppercase">{t.start}</p>
+        <div className="space-y-1.5">
+          {trial.vars.map((name, i) => (
+            <InitLine key={name} name={name} value={trial.states[0][i]} />
+          ))}
+        </div>
+      </div>
+
+      <div className="border-t border-line pt-5">
+        <p className="mb-3 font-mono text-[11px] tracking-widest text-muted uppercase">{t.steps}</p>
+        <ol className="space-y-1.5">
+          {trial.ops.map((op, i) => (
+            <NumberedLine key={i} n={i + 1}>
+              <OpLine op={op} vars={trial.vars} />
+            </NumberedLine>
+          ))}
+        </ol>
+      </div>
+
+      {hint !== undefined && <p className="border-t border-line pt-4 text-xs text-muted">{hint}</p>}
+    </div>
+  );
+}
+
+function OptionGrid({
+  trial,
+  picked,
+  locked,
+  onPick,
+  correctIndex,
+}: {
+  trial: SeqTrial;
+  picked: number | null;
+  locked: boolean;
+  onPick: (i: number) => void;
+  /** When set, the correct card is outlined — used only after the practice answer. */
+  correctIndex?: number;
+}) {
+  const t = useT(T);
+  return (
+    <div className="grid gap-3 sm:grid-cols-2">
+      {trial.options.map((state, i) => (
+        <div
+          key={i}
+          className={
+            correctIndex === i
+              ? 'rounded-xl ring-2 ring-good ring-offset-2 ring-offset-paper'
+              : undefined
+          }
+        >
+          <OptionCard
+            label={t.optionLabel(i + 1)}
+            selected={picked === i}
+            disabled={locked}
+            onClick={() => onPick(i)}
+          >
+            <StateRow vars={trial.vars} state={state} />
+          </OptionCard>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------- practice -- */
+
+/** Each line followed by the values it leaves behind — shown after the practice answer. */
+function Trace({ trial }: { trial: SeqTrial }) {
+  const t = useT(T);
+  return (
+    <div className="mt-6 rounded-2xl border border-line bg-surface p-5">
+      <p className="font-mono text-[11px] tracking-widest text-muted uppercase">{t.traceTitle}</p>
+      <ol className="mt-4 space-y-3">
+        <li className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <span className="font-mono text-[11px] text-muted">{t.start}</span>
+          <StateInline vars={trial.vars} state={trial.states[0]} />
+        </li>
+        {trial.ops.map((op, i) => (
+          <li
+            key={i}
+            className="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-t border-line pt-3"
+          >
+            <span className="w-4 shrink-0 text-right font-mono text-[11px] text-muted tabular-nums">
+              {i + 1}
+            </span>
+            <OpLine op={op} vars={trial.vars} />
+            <span className="text-muted">→</span>
+            <StateInline vars={trial.vars} state={trial.states[i + 1]} />
+          </li>
+        ))}
+      </ol>
+      <p className="mt-5 text-sm text-muted">{t.traceEnd}</p>
+    </div>
+  );
+}
+
+function PracticeTrial({ trial, onDone }: { trial: SeqTrial; onDone: () => void }) {
+  const t = useT(T);
+  const [picked, setPicked] = useState<number | null>(null);
+  const pick = useCallback((i: number) => setPicked((p) => (p === null ? i : p)), []);
+
+  return (
+    <div>
+      <p className="mb-3 font-mono text-xs tracking-widest text-cobalt uppercase">
+        {t.practiceEyebrow}
+      </p>
+      <p className="mb-5 text-sm text-muted">{t.practiceIntro}</p>
+
+      <ProblemPanel eyebrow={t.eyebrow}>
+        <ProgramBody trial={trial} />
+      </ProblemPanel>
+
+      <div className="mt-8 space-y-4">
+        <div>
+          <p className="font-display text-xl font-700 tracking-tight">{t.question}</p>
+          <p className="mt-1 text-sm text-muted">{t.pick}</p>
+        </div>
+        <OptionGrid
+          trial={trial}
+          picked={picked}
+          locked={picked !== null}
+          onPick={pick}
+          correctIndex={picked === null ? undefined : trial.correctIndex}
+        />
+      </div>
+
+      {picked !== null && (
+        <div>
+          <p className="mt-6 font-display text-lg font-600">
+            {picked === trial.correctIndex ? t.practiceRight : t.practiceWrong}
+          </p>
+          <Trace trial={trial} />
+          <div className="mt-6 flex justify-center">
+            <button
+              onClick={onDone}
+              className="rounded-xl bg-cobalt px-6 py-3 font-display font-600 text-white transition-transform hover:scale-[1.02] active:scale-[0.98]"
+            >
+              {t.startReal}
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------- scored trial -- */
 
 function TrialView({
   trial,
@@ -169,106 +314,56 @@ function TrialView({
   onAnswer: (correct: boolean, rtMs: number) => void;
 }) {
   const t = useT(T);
-  const [phase, setPhase] = useState<Phase>('memorize');
-  const [step, setStep] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
-  const startedAt = useRef(0);
+  const shownAt = useRef(0);
+  const answered = useRef(false);
 
-  const toOps = useCallback(() => setPhase('ops'), []);
-
+  // The listing lands complete in one paint, so the clock starts the moment it is visible.
   useEffect(() => {
-    if (phase !== 'ops') return;
-    const timer = setTimeout(() => {
-      if (step + 1 < trial.ops.length) setStep((s) => s + 1);
-      else setPhase('answer');
-    }, OP_MS);
-    return () => clearTimeout(timer);
-  }, [phase, step, trial.ops.length]);
+    shownAt.current = performance.now();
+  }, []);
 
-  useEffect(() => {
-    if (phase === 'answer') startedAt.current = performance.now();
-  }, [phase]);
-
-  const choose = (i: number) => {
-    if (picked !== null) return;
-    setPicked(i);
-    onAnswer(i === trial.correctIndex, performance.now() - startedAt.current);
-  };
+  const choose = useCallback(
+    (i: number) => {
+      if (answered.current) return;
+      answered.current = true;
+      const rtMs = performance.now() - shownAt.current;
+      setPicked(i);
+      onAnswer(i === trial.correctIndex, rtMs);
+    },
+    [onAnswer, trial.correctIndex],
+  );
 
   return (
     <div>
       <TrialHeader index={trial.index} total={total} />
       {trial.index === 0 && <p className="mb-5 text-sm text-muted">{t.primer}</p>}
 
-      <div className="min-h-[24rem]">
-        {phase === 'memorize' && (
-          <div className="space-y-5">
-            <p className="font-mono text-xs tracking-widest text-muted uppercase">{t.start}</p>
-            <div className="flex gap-3">
-              {trial.vars.map((name, i) => (
-                <ValueCard key={name} name={name} value={trial.states[0][i]} tone={VAR_TONE[name]} />
-              ))}
-            </div>
-            <MemorizeBar ms={MEMORIZE_MS[trial.difficulty]} onDone={toOps} />
-          </div>
-        )}
+      <ProblemPanel eyebrow={t.eyebrow}>
+        <ProgramBody trial={trial} hint={t.runHint} />
+      </ProblemPanel>
 
-        {phase === 'ops' && (
-          <div className="space-y-4">
-            <Veil>
-              <div className="min-h-[13rem] py-2">
-                <OpStep key={step} op={trial.ops[step]} vars={trial.vars} ms={OP_MS} />
-              </div>
-            </Veil>
-            <div className="flex items-center justify-between">
-              <p className="font-mono text-xs text-muted">{t.step(step + 1, trial.ops.length)}</p>
-              <div className="flex gap-1">
-                {trial.ops.map((_, i) => (
-                  <span
-                    key={i}
-                    className={`h-1 w-4 rounded-full ${i <= step ? 'bg-cobalt' : 'bg-line'}`}
-                  />
-                ))}
-              </div>
-            </div>
-            <p className="text-sm text-muted">{t.applyNow}</p>
-          </div>
-        )}
-
-        {phase === 'answer' && (
-          <div className="space-y-4">
-            <div>
-              <p className="font-display text-xl font-700 tracking-tight">{t.question}</p>
-              <p className="mt-1 text-sm text-muted">{t.pick}</p>
-            </div>
-            <div className="grid gap-3 sm:grid-cols-2">
-              {trial.options.map((state, i) => (
-                <OptionCard
-                  key={i}
-                  label={t.optionLabel(i + 1)}
-                  selected={picked === i}
-                  disabled={picked !== null}
-                  onClick={() => choose(i)}
-                >
-                  <StateRow vars={trial.vars} state={state} />
-                </OptionCard>
-              ))}
-            </div>
-          </div>
-        )}
+      <div className="mt-8 space-y-4">
+        <div>
+          <p className="font-display text-xl font-700 tracking-tight">{t.question}</p>
+          <p className="mt-1 text-sm text-muted">{t.pick}</p>
+        </div>
+        <OptionGrid trial={trial} picked={picked} locked={picked !== null} onPick={choose} />
       </div>
     </div>
   );
 }
 
 function SequentialRunner({ seed, onComplete }: ModuleRunnerProps) {
-  const trials = useMemo(() => generateTrials(seed), [seed]);
+  const { practice, trials } = useMemo(() => generateTrials(seed), [seed]);
+  const [warmedUp, setWarmedUp] = useState(false);
   const [index, setIndex] = useState(0);
   const [flash, setFlash] = useState<'correct' | 'wrong' | null>(null);
   const outcomes = useRef<TrialOutcome[]>([]);
   const finished = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  // Without this, leaving mid-flash still fires onComplete and advances the session.
   useEffect(() => () => {
     if (timer.current) clearTimeout(timer.current);
   }, []);
@@ -292,15 +387,14 @@ function SequentialRunner({ seed, onComplete }: ModuleRunnerProps) {
     [index, onComplete, trials],
   );
 
+  if (!warmedUp) {
+    return <PracticeTrial trial={practice} onDone={() => setWarmedUp(true)} />;
+  }
+
   return (
     <>
       <FeedbackFlash state={flash} />
-      <TrialView
-        key={index}
-        trial={trials[index]}
-        total={trials.length}
-        onAnswer={handleAnswer}
-      />
+      <TrialView key={index} trial={trials[index]} total={trials.length} onAnswer={handleAnswer} />
     </>
   );
 }
@@ -309,10 +403,9 @@ export const sequentialModule: ModuleDef = {
   id: 'sequential',
   trialCount: TRIAL_COUNT,
   /**
-   * The clock starts when the option grid appears, and by then the simulation is done —
-   * what is timed is picking your held values out of four short rows. The baseline has to
-   * match that, or the efficiency factor saturates at its cap on every correct trial.
+   * Nothing is hidden, so the clock covers the whole job: read the listing and run it.
+   * That is a far longer window than the old options-only measurement.
    */
-  baselineRtMs: 2200,
+  baselineRtMs: 13000,
   Component: SequentialRunner,
 };

@@ -4,8 +4,8 @@ A browser-based self-assessment that measures **mental simulation** — how well
 hold, and manipulate models in your head.
 
 It started as a conversation about whether "spatial imagery" and "mental simulation" are
-the same thing. Rotating a cube in your mind, keeping four variables straight while update
-rules land one at a time, replaying a timeline of dependent tasks — are those one general
+the same thing. Rotating a cube in your mind, carrying four variables through a stack of
+update lines, replaying a timeline of dependent tasks — are those one general
 ability, or separate skills that happen to feel similar from the inside? This app is the
 attempt to make that question concrete: six short tasks, one score per axis, and a profile
 that describes the shape of your result rather than ranking you.
@@ -59,9 +59,14 @@ last. Each lives in `src/modules/<id>/` and exports a `ModuleDef` consumed by
 A seventh score, **Processing Efficiency**, is derived from the speed of your correct
 answers across all modules rather than measured by its own module.
 
-Every module follows the same rhythm — memorize, hide, answer, brief feedback — using the
-shared trial UI in `src/components/ui/trial.tsx`, so the whole assessment feels like one
-instrument. Trials are generated from a seeded RNG (`src/lib/rng.ts`), so a given seed
+Nothing is hidden from you. The problem — the starting state, the changes to apply, the
+question — stays on screen for the whole trial; the only thing you cannot see is your own
+intermediate state, because the changes have to happen in your head. So both the answer and
+how long it took are recorded. The rhythm is the same everywhere — read the problem, run it
+mentally, answer, brief feedback — using the shared trial UI in
+`src/components/ui/trial.tsx`, so the whole assessment feels like one instrument. (The
+Cognitive Flexibility module is the exception: a speeded rule-switch task, not a
+simulation.) Trials are generated from a seeded RNG (`src/lib/rng.ts`), so a given seed
 always produces the same run.
 
 ## Languages and theming

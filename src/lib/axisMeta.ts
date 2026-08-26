@@ -14,27 +14,27 @@ export const AXIS_META: Dict<Record<ScoreAxisId, AxisMeta>> = {
     workspace: {
       label: 'Workspace Capacity',
       gist: 'How many things you can hold and edit in your head at once.',
-      task: 'Memorize a set of shapes, apply written changes to them mentally, then pick the final arrangement.',
+      task: 'The starting shapes and the full list of changes stay on screen. Apply every change in your head, then pick the arrangement you end up with.',
     },
     spatial: {
       label: 'Spatial Simulation',
       gist: 'How precisely you rotate and track a 3D object in your mind.',
-      task: 'Study a 3D object, watch it disappear, apply the rotations described, then pick how it now looks.',
+      task: 'A cube with three named faces and the turns to make stay on screen. Answer which color faces a given direction after the turns — or that it cannot be known. Later trials use a 3D block and rotated candidates.',
     },
     sequential: {
       label: 'Sequential Updating',
       gist: 'How reliably you carry state through step-by-step changes.',
-      task: 'Track a few values while update rules land one at a time, then report the final state.',
+      task: 'A tiny program stays on screen — starting values, then update lines. Predict the final values without running it on paper.',
     },
     temporal: {
       label: 'Temporal Simulation',
       gist: 'How well you replay events and dependencies on a timeline.',
-      task: 'Read how tasks start, finish, and depend on each other, then answer what is running at a given moment.',
+      task: 'The schedule stays on screen — when tasks start, how long they take, what waits on what. Answer what is running at a given moment.',
     },
     relational: {
       label: 'Relational Reasoning',
       gist: 'How well you juggle a network of relations without mixing them up.',
-      task: 'Memorize a set of relations between people, then answer a question that requires combining them.',
+      task: 'All the relation statements stay on screen. Combine them to answer a question about order. Later trials slip in a statement about a different dimension — ignore it.',
     },
     flexibility: {
       label: 'Cognitive Flexibility',
@@ -51,27 +51,27 @@ export const AXIS_META: Dict<Record<ScoreAxisId, AxisMeta>> = {
     workspace: {
       label: '작업공간 용량',
       gist: '머릿속에 동시에 몇 개를 올려놓고 수정할 수 있는지.',
-      task: '도형 배치를 외운 뒤, 화면이 가려진 상태에서 지시대로 머릿속에서 바꾸고 최종 배치를 고릅니다.',
+      task: '처음 도형 배치와 바꿀 목록이 계속 화면에 남아 있습니다. 머릿속으로 전부 적용한 뒤, 도착한 배치를 고릅니다.',
     },
     spatial: {
       label: '공간 시뮬레이션',
       gist: '3D 물체를 머릿속에서 얼마나 정확하게 회전·추적하는지.',
-      task: '3D 물체를 관찰하고, 사라진 뒤 지시된 회전을 머릿속으로 적용해 최종 모습을 고릅니다.',
+      task: '큐브의 세 면 색과 돌릴 순서가 계속 화면에 있습니다. 다 돌리고 나면 지정한 방향에 어떤 색이 오는지, 아니면 알 수 없는지를 답합니다. 뒤쪽 문제에서는 3D 덩어리와 회전된 후보가 나옵니다.',
     },
     sequential: {
       label: '순차 업데이트',
       gist: '단계별 변화를 거치며 상태를 얼마나 정확히 유지하는지.',
-      task: '몇 개의 값을 기억한 채, 하나씩 나타나는 갱신 규칙을 적용하고 최종 상태를 답합니다.',
+      task: '초기값과 갱신 줄로 된 짧은 프로그램이 계속 보입니다. 손으로 따라 적지 말고 최종 값을 예측하세요.',
     },
     temporal: {
       label: '시간 시뮬레이션',
       gist: '시간축 위의 사건과 의존 관계를 얼마나 잘 재생하는지.',
-      task: '작업들의 시작·종료·의존 관계를 읽고, 특정 시점에 무엇이 실행 중인지 답합니다.',
+      task: '언제 시작하고 얼마나 걸리고 무엇을 기다리는지, 일정표가 계속 화면에 있습니다. 특정 시점에 무엇이 실행 중인지 답하세요.',
     },
     relational: {
       label: '관계 추론',
       gist: '여러 관계를 섞지 않고 동시에 다루는 능력.',
-      task: '사람들 사이의 관계를 외운 뒤, 관계를 조합해야 풀리는 질문에 답합니다.',
+      task: '관계 문장이 전부 화면에 남아 있습니다. 그걸 조합해 순서를 묻는 질문에 답하세요. 뒤쪽 문제에는 다른 기준을 말하는 문장이 섞이는데, 그건 무시하면 됩니다.',
     },
     flexibility: {
       label: '인지 유연성',

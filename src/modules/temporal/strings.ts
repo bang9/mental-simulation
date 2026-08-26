@@ -1,10 +1,12 @@
 import type { Dict } from '../../i18n';
 
 export interface TemporalStrings {
-  /** Eyebrow above the schedule the person has to memorize. */
+  /** Eyebrow above the schedule, which stays on screen for the whole trial. */
   spec: string;
   /** One-line reminder of the half-open interval convention. */
   rule: string;
+  /** Framing under the question: run it forward, don't hunt for it in the spec. */
+  hint: string;
   question: string;
   qRunning: (k: number) => string;
   qFinish: string;
@@ -17,6 +19,13 @@ export interface TemporalStrings {
   trueSchedule: string;
   revealRunning: (k: number, names: string[]) => string;
   revealFinish: (t: number) => string;
+  /** Eyebrow on the ungraded warm-up. */
+  practice: string;
+  /** What the warm-up is asking of you, before you answer it. */
+  practiceLead: string;
+  /** How the timeline produced the answer — the point of the warm-up. */
+  practiceWhy: (k: number) => string;
+  startReal: string;
 }
 
 const enNames = (names: string[]): string => {
@@ -33,8 +42,9 @@ const koNames = (names: string[]): string => {
 
 export const TEMPORAL_T: Dict<TemporalStrings> = {
   en: {
-    spec: 'Schedule',
+    spec: 'Schedule — stays on screen',
     rule: 'A task stops running the moment it finishes.',
+    hint: 'Run the schedule forward in your head. Speed counts.',
     question: 'Question',
     qRunning: (k) => `What is running at t=${k}?`,
     qFinish: 'At what time does the last task finish?',
@@ -52,10 +62,17 @@ export const TEMPORAL_T: Dict<TemporalStrings> = {
         ? `Nothing is running at t=${k}`
         : `Running at t=${k}: ${enNames(names)}`,
     revealFinish: (t) => `The last task finishes at t=${t}`,
+    practice: 'Practice — not scored',
+    practiceLead:
+      'A quick warm-up so the format is clear. Read the schedule, work out what is running, and pick an answer.',
+    practiceWhy: (k) =>
+      `That is the whole module. Read down the t=${k} line: whichever bars it crosses are the tasks running then. The real trials add dependencies, and speed starts counting.`,
+    startReal: 'Start the real trials',
   },
   ko: {
-    spec: '작업 일정',
+    spec: '작업 일정 — 계속 보여요',
     rule: '작업은 끝나는 순간 실행이 멈춰요.',
+    hint: '머릿속으로 일정을 앞으로 돌려 보세요. 속도도 점수에 들어가요.',
     question: '질문',
     qRunning: (k) => `t=${k}에 실행 중인 작업은?`,
     qFinish: '마지막 작업이 끝나는 시각은?',
@@ -72,5 +89,11 @@ export const TEMPORAL_T: Dict<TemporalStrings> = {
         ? `t=${k}에는 아무것도 실행 중이 아니에요`
         : `t=${k} 실행 중: ${koNames(names)}`,
     revealFinish: (t) => `마지막 작업은 t=${t}에 끝나요`,
+    practice: '연습 — 점수에 안 들어가요',
+    practiceLead:
+      '형식만 익히는 연습 문제예요. 일정을 읽고, 뭐가 실행 중인지 따져서 답을 골라 보세요.',
+    practiceWhy: (k) =>
+      `이게 이 모듈의 전부예요. t=${k} 선을 따라 아래로 훑어서, 그 선이 지나는 막대가 그 순간 실행 중인 작업이에요. 실제 문제에는 의존 관계가 붙고, 속도도 점수에 들어가요.`,
+    startReal: '본 문제 시작',
   },
 };
