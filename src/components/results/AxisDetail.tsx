@@ -1,21 +1,17 @@
 import { useT } from '../../i18n';
 import type { Dict } from '../../i18n';
 import { AXIS_META } from '../../lib/axisMeta';
-import { SCORE_AXIS_IDS } from '../../lib/types';
+import { AXIS_IDS } from '../../lib/types';
 import type { ScoreAxisId } from '../../lib/types';
 import { topAxis } from './metrics';
 import { useReveal } from './useReveal';
 
-const T: Dict<{ signature: string; efficiencyNote: string }> = {
+const T: Dict<{ signature: string }> = {
   en: {
     signature: 'Signature strength',
-    efficiencyNote:
-      'Blends accuracy with speed: only correct answers earn speed credit, compared against each module’s expected pace.',
   },
   ko: {
     signature: '대표 강점',
-    efficiencyNote:
-      '정확도와 속도를 함께 봅니다. 맞힌 문제만 속도 점수를 받고, 모듈마다 정해진 기준 속도와 비교해요.',
   },
 };
 
@@ -27,7 +23,7 @@ export function AxisDetail({ scores }: { scores: Record<ScoreAxisId, number> }) 
 
   return (
     <ul className="flex flex-col">
-      {SCORE_AXIS_IDS.map((id, i) => {
+      {AXIS_IDS.map((id, i) => {
         const score = Math.min(100, Math.max(0, scores[id] ?? 0));
         const isTop = id === top;
         return (
@@ -72,9 +68,6 @@ export function AxisDetail({ scores }: { scores: Record<ScoreAxisId, number> }) 
             </div>
 
             <p className="mt-2 text-[13px] leading-relaxed text-muted">{meta[id].gist}</p>
-            {id === 'efficiency' && (
-              <p className="mt-1 text-[13px] leading-relaxed text-muted">{t.efficiencyNote}</p>
-            )}
           </li>
         );
       })}

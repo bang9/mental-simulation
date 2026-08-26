@@ -2,7 +2,7 @@ import type { Lang } from '../../i18n';
 import { AXIS_META, PROFILE_META } from '../../lib/axisMeta';
 import { SCORE_AXIS_IDS } from '../../lib/types';
 import type { AssessmentResult } from '../../lib/types';
-import { formatDate, meanIndex, topAxis } from './metrics';
+import { formatDate, meanAccuracy, meanIndex, meanTimeScore, topAxis } from './metrics';
 import { axisAngle, labelAnchor, labelBaseline, labelLines, polar, ringPoints, scorePoints, tracePolygon } from './radar';
 
 /**
@@ -21,16 +21,23 @@ const MONO = '"IBM Plex Mono", ui-monospace, monospace';
 const RADAR = { cx: 900, cy: 210, r: 124, labelR: 144, lineH: 16 };
 const RINGS = [0.25, 0.5, 0.75, 1];
 
-const CARD_T: Record<Lang, { eyebrow: string; index: string; outOf: string; note: string }> = {
+const CARD_T: Record<
+  Lang,
+  { eyebrow: string; index: string; accuracy: string; time: string; outOf: string; note: string }
+> = {
   en: {
     eyebrow: 'MENTAL SIMULATION PROFILE',
-    index: 'MENTAL SIMULATION INDEX',
+    index: 'COMPOSITE SCORE',
+    accuracy: 'ACCURACY',
+    time: 'TIME',
     outOf: '/ 100',
     note: 'For fun — not a clinical instrument',
   },
   ko: {
     eyebrow: 'MENTAL SIMULATION PROFILE',
-    index: '멘탈 시뮬레이션 지수',
+    index: '종합 점수',
+    accuracy: '정확도',
+    time: '시간',
     outOf: '/ 100',
     note: '재미로 하는 자가 실험, 임상 검사가 아닙니다',
   },
@@ -202,26 +209,40 @@ export async function renderShareCard(result: AssessmentResult, lang: Lang): Pro
   ctx.font = `400 18px ${MONO}`;
   ctx.fillText(t.outOf, PAD + indexWidth + 12, 322);
 
-  ctx.fillStyle = c.muted;
-  ctx.font = `400 13px ${MONO}`;
-  ctx.fillText(formatDate(result.at, lang), PAD, 360);
+  if (result.analysis) {
+    const accuracy = meanAccuracy(result.analysis);
+    const time = meanTimeScore(result.analysis);
+    ctx.fillStyle = c.ink;
+    ctx.font = `500 13px ${MONO}`;
+    ctx.fillText(`${t.accuracy} ${accuracy}  ·  ${t.time} ${time ?? '—'}`, PAD, 354);
+    ctx.fillStyle = c.muted;
+    ctx.font = `400 12px ${MONO}`;
+    ctx.fillText(formatDate(result.at, lang), PAD, 380);
+  } else {
+    ctx.fillStyle = c.muted;
+    ctx.font = `400 13px ${MONO}`;
+    ctx.fillText(formatDate(result.at, lang), PAD, 360);
+  }
 
   drawRadar(ctx, result, lang, c);
 
   ctx.strokeStyle = c.line;
   ctx.lineWidth = 1;
   ctx.beginPath();
-  ctx.moveTo(PAD, 392.5);
-  ctx.lineTo(W - PAD, 392.5);
+  const dividerY = result.analysis ? 402.5 : 392.5;
+  ctx.moveTo(PAD, dividerY);
+  ctx.lineTo(W - PAD, dividerY);
   ctx.stroke();
 
-  // Axis bars — four rows left, three rows right
+  // Axis bars — three rows in each column.
   const barW = 460;
   const rowH = 38;
+  const rowsPerColumn = Math.ceil(SCORE_AXIS_IDS.length / 2);
+  const firstRowY = result.analysis ? 442 : 432;
   SCORE_AXIS_IDS.forEach((id, i) => {
-    const col = i < 4 ? 0 : 1;
+    const col = i < rowsPerColumn ? 0 : 1;
     const x = col === 0 ? PAD : 676;
-    const y = 432 + (i - col * 4) * rowH;
+    const y = firstRowY + (i - col * rowsPerColumn) * rowH;
     const score = Math.min(100, Math.max(0, result.scores[id] ?? 0));
     const accent = id === top ? c.red : c.cobalt;
 

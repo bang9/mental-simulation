@@ -56,8 +56,10 @@ last. Each lives in `src/modules/<id>/` and exports a `ModuleDef` consumed by
 | Relational Reasoning | How well you juggle a network of relations | 6 |
 | Cognitive Flexibility | How quickly you drop an old rule for a new one | 28 |
 
-A seventh score, **Processing Efficiency**, is derived from the speed of your correct
-answers across all modules rather than measured by its own module.
+Each axis receives three views in the result: a difficulty-weighted **accuracy score**, a
+correct-answer **time score** normalized against that module's expected pace, and a
+**composite score** made from 80% accuracy and 20% time. The result page shows the six
+composite axes first, then unpacks accuracy and time separately.
 
 Nothing is hidden from you. The problem — the starting state, the changes to apply, the
 question — stays on screen for the whole trial; the only thing you cannot see is your own

@@ -12,12 +12,16 @@ export const AXIS_IDS = [
 
 export type AxisId = (typeof AXIS_IDS)[number];
 
-/** Derived axis computed from accuracy × response time across modules. */
+/** Internal aggregate kept for v1 compatibility; v2 uses it as the overall time score. */
 export type DerivedAxisId = 'efficiency';
 
 export type ScoreAxisId = AxisId | DerivedAxisId;
 
-export const SCORE_AXIS_IDS: ScoreAxisId[] = [...AXIS_IDS, 'efficiency'];
+/** The six axes shown in the profile. Speed is analysed separately. */
+export const SCORE_AXIS_IDS: AxisId[] = [...AXIS_IDS];
+
+/** Score order used by the original share-link format. */
+export const LEGACY_SCORE_AXIS_IDS: ScoreAxisId[] = [...AXIS_IDS, 'efficiency'];
 
 export interface TrialOutcome {
   correct: boolean;
@@ -43,10 +47,32 @@ export interface ModuleRunnerProps {
 export interface ModuleDef {
   id: AxisId;
   trialCount: number;
-  /** Expected per-trial response time used to normalise the efficiency score. */
+  /** Expected per-trial response time used to normalise the module's time score. */
   baselineRtMs: number;
   Component: ComponentType<ModuleRunnerProps>;
 }
+
+export interface DifficultySummary {
+  difficulty: number;
+  correct: number;
+  total: number;
+  accuracy: number;
+}
+
+export interface AxisAnalysis {
+  /** Difficulty-weighted correctness, 0–100. */
+  accuracy: number;
+  /** Correct-answer speed against the module baseline, or null with too little data. */
+  timeScore: number | null;
+  /** Median response time across correct answers only. */
+  medianRtMs: number | null;
+  baselineRtMs: number;
+  correctTrials: number;
+  totalTrials: number;
+  byDifficulty: DifficultySummary[];
+}
+
+export type ResultAnalysis = Record<AxisId, AxisAnalysis>;
 
 export type ProfileTypeId =
   | 'simulator'
@@ -60,10 +86,12 @@ export type ProfileTypeId =
 
 export interface AssessmentResult {
   /** Schema version for stored/shared payloads. */
-  v: 1;
+  v: 1 | 2;
   /** Completion timestamp (epoch ms). */
   at: number;
   /** 0–100 per score axis. */
   scores: Record<ScoreAxisId, number>;
+  /** Added in v2. Older saved/shared runs intentionally omit detailed analysis. */
+  analysis?: ResultAnalysis;
   profile: ProfileTypeId;
 }

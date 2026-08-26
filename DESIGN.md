@@ -80,15 +80,18 @@ the exception to the whole shape: it is a speeded rule-switch task, not a simula
 Trial loop pattern: generate all trials up-front from `createRng(seed)` → for each:
 **problem + options render together → answer → 600ms feedback → next**. `rtMs` is measured
 from trial render to answer — since the spec is visible the whole time, the measurement is
-how long the mental simulation took, so scoring leans harder on efficiency than it did when
-the stimulus was hidden. Difficulty ramps 1→3 across trials and is recorded per trial.
+how long the mental simulation took. Difficulty ramps 1→3 across trials and is recorded per trial.
 **Generators must guarantee exactly one correct option and visibly distinct distractors**
 (compare canonical states, not references).
 
 ## Result semantics
 
-- Per-axis score: difficulty-weighted accuracy (see `scoring.ts`).
-- `efficiency` derived from correct-trial speed vs `baselineRtMs`.
+- Per-axis accuracy: difficulty-weighted correctness (see `scoring.ts`).
+- Per-axis time: median correct-trial response time vs `baselineRtMs`; fewer than two correct
+  answers is reported as insufficient data.
+- Per-axis composite: 80% accuracy + 20% time. When timing data is insufficient, accuracy is
+  used alone rather than making a one-trial speed estimate.
+- Results show composite analysis first, then separate accuracy and time analyses.
 - Profile types: simulator / navigator / architect / transformer / orchestrator / allrounder
   / apprentice (flat but low — balanced is only reported as a strength above a level floor).
 - Results save to localStorage automatically; share = URL (`/#/result?d=…`), Web Share,

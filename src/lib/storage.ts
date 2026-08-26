@@ -24,7 +24,7 @@ export function loadResults(): AssessmentResult[] {
   if (!raw) return [];
   try {
     const parsed = JSON.parse(raw) as AssessmentResult[];
-    return Array.isArray(parsed) ? parsed.filter((r) => r && r.v === 1) : [];
+    return Array.isArray(parsed) ? parsed.filter((r) => r && (r.v === 1 || r.v === 2)) : [];
   } catch {
     return [];
   }

@@ -38,6 +38,7 @@ interface LandingCopy {
   axesEyebrow: string;
   axesTitle: string;
   axesSub: string;
+  derivedTitle: string;
   derivedTag: string;
   derivedNote: string;
 
@@ -83,8 +84,9 @@ const T: Dict<LandingCopy> = {
     axesEyebrow: 'The six axes',
     axesTitle: 'Six ways to load the same loop',
     axesSub: 'One module per axis. Together they draw your profile.',
-    derivedTag: 'Derived',
-    derivedNote: 'Not a module. Computed from how fast your correct answers came, across everything.',
+    derivedTitle: 'Composite · accuracy · time',
+    derivedTag: 'Result layers',
+    derivedNote: 'Each axis gets a composite score: 80% accuracy and 20% correct-answer speed. The result then unpacks accuracy and time separately below it.',
 
     howEyebrow: 'How it works',
     howTitle: 'How a single trial runs',
@@ -150,8 +152,9 @@ const T: Dict<LandingCopy> = {
     axesEyebrow: '여섯 개의 축',
     axesTitle: '같은 고리에 부담을 거는 여섯 가지 방식',
     axesSub: '축 하나에 모듈 하나. 여섯 개가 모여 프로필이 됩니다.',
-    derivedTag: '파생 지표',
-    derivedNote: '모듈이 아닙니다. 전 영역에서 정답이 얼마나 빨리 나왔는지로 계산합니다.',
+    derivedTitle: '종합 · 정확도 · 시간',
+    derivedTag: '결과 구성',
+    derivedNote: '각 축의 종합 점수는 정확도 80%와 정답 문제의 시간 20%를 합칩니다. 결과 아래에서는 정확도와 시간을 다시 따로 풀어 보여줍니다.',
 
     howEyebrow: '진행 방식',
     howTitle: '문제 하나가 굴러가는 방식',
@@ -605,7 +608,7 @@ export default function Landing() {
                 <div className="sm:flex-1">
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                     <h3 className="font-display text-base font-600 tracking-tight">
-                      {meta.efficiency.label}
+                      {t.derivedTitle}
                     </h3>
                     <span className="rounded-md bg-paper px-2 py-0.5 font-mono text-[10px] tracking-widest text-muted uppercase">
                       {t.derivedTag}

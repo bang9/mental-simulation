@@ -18,11 +18,11 @@ import { useReveal } from './useReveal';
 const T: Dict<{ rings: string; alt: (pairs: string) => string }> = {
   en: {
     rings: 'rings: 25 / 50 / 75 / 100',
-    alt: (pairs) => `Radar chart of seven scores. ${pairs}`,
+    alt: (pairs) => `Radar chart of six composite scores. ${pairs}`,
   },
   ko: {
     rings: '눈금: 25 / 50 / 75 / 100',
-    alt: (pairs) => `일곱 개 축 점수 레이더 차트. ${pairs}`,
+    alt: (pairs) => `여섯 개 축 종합 점수 레이더 차트. ${pairs}`,
   },
 };
 
