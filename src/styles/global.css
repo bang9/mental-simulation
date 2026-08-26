@@ -73,6 +73,82 @@ canvas {
   max-width: 100%;
 }
 
+/* Neutral, labelled reference cube used to explain spatial turn instructions. */
+.rotation-demo-stage {
+  display: grid;
+  width: 5rem;
+  height: 5rem;
+  place-items: center;
+  perspective: 12rem;
+}
+
+.rotation-demo-cube {
+  position: relative;
+  width: 2.75rem;
+  height: 2.75rem;
+  transform: var(--rotation-demo-start);
+  transform-style: preserve-3d;
+  animation: rotation-demo 3.4s cubic-bezier(0.55, 0, 0.2, 1) infinite;
+  will-change: transform;
+}
+
+.rotation-demo-face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--c-muted);
+  background: var(--c-surface);
+  color: var(--c-ink);
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 600;
+  backface-visibility: hidden;
+}
+
+.rotation-demo-face--front {
+  transform: translateZ(1.375rem);
+}
+
+.rotation-demo-face--back {
+  transform: rotateY(180deg) translateZ(1.375rem);
+}
+
+.rotation-demo-face--right {
+  background-image: repeating-linear-gradient(135deg, transparent 0 5px, var(--c-line) 5px 6px);
+  transform: rotateY(90deg) translateZ(1.375rem);
+}
+
+.rotation-demo-face--left {
+  background-image: repeating-linear-gradient(45deg, transparent 0 5px, var(--c-line) 5px 6px);
+  transform: rotateY(-90deg) translateZ(1.375rem);
+}
+
+.rotation-demo-face--top {
+  background: var(--c-paper);
+  transform: rotateX(90deg) translateZ(1.375rem);
+}
+
+.rotation-demo-face--bottom {
+  background: var(--c-paper);
+  transform: rotateX(-90deg) translateZ(1.375rem);
+}
+
+@keyframes rotation-demo {
+  0%,
+  18% {
+    transform: var(--rotation-demo-start);
+  }
+  56%,
+  76% {
+    transform: var(--rotation-demo-end);
+  }
+  77%,
+  100% {
+    transform: var(--rotation-demo-start);
+  }
+}
+
 :focus-visible {
   outline: 2px solid var(--c-cobalt);
   outline-offset: 2px;

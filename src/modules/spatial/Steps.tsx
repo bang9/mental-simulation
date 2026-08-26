@@ -1,7 +1,7 @@
 import { useT } from '../../i18n';
 import { SPATIAL_COPY } from './copy';
 import type { OpId } from './geometry';
-import { RotationGlyph } from './RotationGlyph';
+import { RotationDemo } from './RotationGlyph';
 
 /**
  * The full instruction list, every step visible at once. Nothing here is ever
@@ -23,15 +23,20 @@ export function StepList({ ops }: { ops: readonly OpId[] }) {
         {ops.map((op, i) => {
           const copy = t.ops[op];
           return (
-            <li key={i} className="flex items-center gap-3">
-              <RotationGlyph op={op} />
+            <li key={i} className="flex items-center gap-3 rounded-xl border border-line bg-paper/60 p-3">
               <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-cobalt font-mono text-[11px] text-cobalt">
                 {i + 1}
               </span>
-              <p className="text-[0.95rem] leading-6">
-                <span className="font-display font-600 text-ink">{copy.name}</span>
-                <span className="text-muted"> — {copy.outcome}</span>
-              </p>
+              <RotationDemo op={op} labels={t.referenceFaces} delay={i * 240} />
+              <div className="min-w-0 flex-1">
+                <p className="font-display text-[0.95rem] font-600 leading-5 text-ink">
+                  {copy.name}
+                </p>
+                <p className="mt-0.5 text-xs leading-5 text-muted">{copy.outcome}</p>
+                <p className="mt-1.5 font-mono text-[11px] font-600 tracking-tight text-cobalt">
+                  {copy.movement}
+                </p>
+              </div>
             </li>
           );
         })}

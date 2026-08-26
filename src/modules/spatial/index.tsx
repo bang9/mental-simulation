@@ -16,7 +16,7 @@ import { generateSpatialTrials, SPATIAL_TRIAL_COUNT } from './trials';
 import type { CubeTrial, PolycubeTrial, SpatialTrial } from './trials';
 
 const FEEDBACK_MS = 620;
-const OPTION_LABELS = ['A', 'B', 'C', 'D'];
+const OPTION_LABELS = ['1', '2', '3', '4'];
 
 /**
  * One click, one outcome. The clock starts when the trial is on screen —
@@ -47,6 +47,16 @@ function useAnswer(
     [correctIndex, difficulty, onAnswer],
   );
 
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const option = Number(event.key) - 1;
+      if (option < 0 || option > 3 || !Number.isInteger(option)) return;
+      pick(option);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [pick]);
+
   return { picked, pick };
 }
 
@@ -56,6 +66,7 @@ function Question({ title }: { title: string }) {
     <div className="mb-4 text-center">
       <h2 className="font-display text-lg font-600">{title}</h2>
       <p className="mt-1 text-xs text-muted">{t.stillNote}</p>
+      <p className="mt-2 font-mono text-[11px] text-muted">{t.keyHint}</p>
     </div>
   );
 }

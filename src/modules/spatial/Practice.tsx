@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useT } from '../../i18n';
 import { SPATIAL_COPY } from './copy';
 import { CubeOptions, CubeProblem } from './CubeStage';
@@ -18,6 +18,17 @@ export function Practice({ onDone }: { onDone: () => void }) {
   const trial = PRACTICE_TRIAL;
   const correct = picked === trial.correctIndex;
 
+  useEffect(() => {
+    if (picked !== null) return;
+    const onKey = (event: KeyboardEvent) => {
+      const option = Number(event.key) - 1;
+      if (option < 0 || option > 3 || !Number.isInteger(option)) return;
+      setPicked(option);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [picked]);
+
   return (
     <div>
       <div className="mb-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
@@ -35,6 +46,7 @@ export function Practice({ onDone }: { onDone: () => void }) {
             {t.cubeQuestion(t.faceLong[trial.query])}
           </h2>
           <p className="mt-1 text-xs text-muted">{t.stillNote}</p>
+          <p className="mt-2 font-mono text-[11px] text-muted">{t.keyHint}</p>
         </div>
         <CubeOptions trial={trial} picked={picked} onPick={setPicked} />
       </div>

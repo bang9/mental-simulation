@@ -79,7 +79,7 @@ export function CubeProblem({ trial }: { trial: CubeTrial }) {
   );
 }
 
-const OPTION_LABELS = ['A', 'B', 'C', 'D'];
+const OPTION_LABELS = ['1', '2', '3', '4'];
 
 export function CubeOptions({
   trial,

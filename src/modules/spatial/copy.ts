@@ -2,14 +2,21 @@ import type { Dict } from '../../i18n';
 import type { CubeColor, FaceId, OpId } from './geometry';
 
 export interface OpCopy {
-  /** The action itself. */
+  /** Result-first instruction, so the participant never has to decode a bare axis name. */
   name: string;
-  /**
-   * What the object looks like afterwards. The wording is tied to the matrix
-   * and states an outcome on purpose — bare direction words ("roll it
-   * forward") are ambiguous about which way the object actually goes.
-   */
+  /** Conventional direction name, kept as supporting context. */
   outcome: string;
+  /** Two face movements that fully disambiguate the quarter-turn. */
+  movement: string;
+}
+
+export interface ReferenceFaceLabels {
+  top: string;
+  front: string;
+  right: string;
+  left: string;
+  back: string;
+  bottom: string;
 }
 
 export interface SpatialCopy {
@@ -17,7 +24,9 @@ export interface SpatialCopy {
   stepsLead: string;
   stepsLabel: (n: number) => string;
   stillNote: string;
+  keyHint: string;
   optionAlt: (label: string) => string;
+  referenceFaces: ReferenceFaceLabels;
 
   /* Coloured cube */
   cubeAlt: (colors: Record<FaceId, string>) => string;
@@ -49,10 +58,12 @@ export interface SpatialCopy {
 
 export const SPATIAL_COPY: Dict<SpatialCopy> = {
   en: {
-    stepsLead: 'Turn it in your head, in this order.',
+    stepsLead: 'Follow the labelled reference cube, then make the same turn in your head.',
     stepsLabel: (n) => (n === 1 ? '1 turn' : `${n} turns`),
     stillNote: 'Everything above stays on screen. Only the turning happens in your head.',
+    keyHint: 'Click an answer, or press 1–4',
     optionAlt: (label) => `Option ${label}`,
+    referenceFaces: { top: 'UP', front: 'FR', right: 'RT', left: 'LT', back: 'BK', bottom: 'DN' },
 
     cubeAlt: (c) =>
       `A cube seen from the front right. Top face ${c.top}, front face ${c.front}, right face ${c.right}. The other three faces are plain.`,
@@ -80,36 +91,44 @@ export const SPATIAL_COPY: Dict<SpatialCopy> = {
 
     ops: {
       turnRight: {
-        name: 'Turn it 90° right',
-        outcome: 'its left side now faces you',
+        name: 'Bring the left face forward',
+        outcome: 'A 90° turn to the right',
+        movement: 'LEFT → FRONT · FRONT → RIGHT',
       },
       turnLeft: {
-        name: 'Turn it 90° left',
-        outcome: 'its right side now faces you',
+        name: 'Bring the right face forward',
+        outcome: 'A 90° turn to the left',
+        movement: 'RIGHT → FRONT · FRONT → LEFT',
       },
       rollToward: {
-        name: 'Roll it toward you',
-        outcome: 'its top face now faces you',
+        name: 'Bring the top face forward',
+        outcome: 'Roll the cube toward you',
+        movement: 'TOP → FRONT · FRONT → BOTTOM',
       },
       rollAway: {
-        name: 'Roll it away from you',
-        outcome: 'its bottom face now faces you',
+        name: 'Bring the bottom face forward',
+        outcome: 'Roll the cube away from you',
+        movement: 'BOTTOM → FRONT · FRONT → TOP',
       },
       clockwise: {
-        name: 'Spin it clockwise',
-        outcome: 'seen from the front, the top edge sweeps right',
+        name: 'Move the top face to the right',
+        outcome: 'A 90° clockwise spin, viewed from the front',
+        movement: 'TOP → RIGHT · RIGHT → BOTTOM',
       },
       counterclockwise: {
-        name: 'Spin it counterclockwise',
-        outcome: 'seen from the front, the top edge sweeps left',
+        name: 'Move the top face to the left',
+        outcome: 'A 90° counterclockwise spin, viewed from the front',
+        movement: 'TOP → LEFT · LEFT → BOTTOM',
       },
     },
   },
   ko: {
-    stepsLead: '이 순서대로 머릿속에서 돌려 보세요.',
+    stepsLead: '글자가 붙은 예시 큐브를 보고, 문제의 물체도 같은 방향으로 돌리세요.',
     stepsLabel: (n) => `회전 ${n}번`,
     stillNote: '위에 있는 건 계속 보여요. 돌리는 건 머릿속에서만 하면 됩니다.',
+    keyHint: '답을 클릭하거나 숫자키 1–4를 누르세요',
     optionAlt: (label) => `보기 ${label}`,
+    referenceFaces: { top: '위', front: '앞', right: '오', left: '왼', back: '뒤', bottom: '아래' },
 
     cubeAlt: (c) =>
       `오른쪽 앞에서 본 큐브. 윗면 ${c.top}, 앞면 ${c.front}, 오른쪽면 ${c.right}. 나머지 세 면은 색이 없습니다.`,
@@ -137,28 +156,34 @@ export const SPATIAL_COPY: Dict<SpatialCopy> = {
 
     ops: {
       turnRight: {
-        name: '오른쪽으로 90° 돌리기',
-        outcome: '왼쪽면이 정면으로 옵니다',
+        name: '왼쪽면을 앞으로 가져오기',
+        outcome: '큐브를 오른쪽으로 90° 돌립니다',
+        movement: '왼쪽 → 앞 · 앞 → 오른쪽',
       },
       turnLeft: {
-        name: '왼쪽으로 90° 돌리기',
-        outcome: '오른쪽면이 정면으로 옵니다',
+        name: '오른쪽면을 앞으로 가져오기',
+        outcome: '큐브를 왼쪽으로 90° 돌립니다',
+        movement: '오른쪽 → 앞 · 앞 → 왼쪽',
       },
       rollToward: {
-        name: '내 쪽으로 굴리기',
-        outcome: '윗면이 정면으로 옵니다',
+        name: '윗면을 앞으로 가져오기',
+        outcome: '큐브를 내 쪽으로 굴립니다',
+        movement: '위 → 앞 · 앞 → 아래',
       },
       rollAway: {
-        name: '반대쪽으로 굴리기',
-        outcome: '아랫면이 정면으로 옵니다',
+        name: '아랫면을 앞으로 가져오기',
+        outcome: '큐브를 반대쪽으로 굴립니다',
+        movement: '아래 → 앞 · 앞 → 위',
       },
       clockwise: {
-        name: '시계 방향으로 돌리기',
-        outcome: '정면에서 보면 윗면이 오른쪽으로 넘어갑니다',
+        name: '윗면을 오른쪽으로 보내기',
+        outcome: '정면을 보고 시계 방향으로 90° 돌립니다',
+        movement: '위 → 오른쪽 · 오른쪽 → 아래',
       },
       counterclockwise: {
-        name: '반시계 방향으로 돌리기',
-        outcome: '정면에서 보면 윗면이 왼쪽으로 넘어갑니다',
+        name: '윗면을 왼쪽으로 보내기',
+        outcome: '정면을 보고 반시계 방향으로 90° 돌립니다',
+        movement: '위 → 왼쪽 · 왼쪽 → 아래',
       },
     },
   },
