@@ -9,6 +9,9 @@ import { createRng } from '../../lib/rng';
  * the schedule on integer time steps to get ground truth, then asks either
  * "what is running at t=K" or "when does the last task finish".
  *
+ * The spec stays on screen for the whole trial. Nothing here is a memory test —
+ * the work is replaying the dependencies, and the clock is the only pressure.
+ *
  * Convention: a task occupies the half-open interval [start, start + dur).
  * It is no longer running at the instant it finishes — which is exactly the
  * moment a dependent task starts.
@@ -50,12 +53,10 @@ export interface TemporalTrial {
   options: TemporalOption[];
   correctIndex: number;
   difficulty: number;
-  memorizeMs: number;
 }
 
 /** Difficulty ramp across the six trials. */
 const RAMP: number[] = [1, 1, 2, 2, 3, 3];
-const MEMORIZE_MS: Record<number, number> = { 1: 6000, 2: 7500, 3: 9000 };
 
 export const TEMPORAL_TRIAL_COUNT = RAMP.length;
 
@@ -232,6 +233,25 @@ function finishOptions(rng: Rng, schedule: ScheduledTask[], makespan: number) {
   return assemble(rng, correct, candidates);
 }
 
+/**
+ * The ungraded warm-up. Deliberately the easiest shape the generator can make —
+ * two tasks, both with fixed start times, no dependency to chase — and always the
+ * "what is running at t=K" question, because the reveal timeline answers that one
+ * visually and doubles as the explanation of how the module is played.
+ *
+ * Seeded off the module seed with its own offset, so it is deterministic but not
+ * a copy of trial 1.
+ */
+export function generateTemporalPractice(seed: number): TemporalTrial {
+  const rng = createRng((seed ^ 0x9e3779b9) >>> 0);
+  const tasks = buildTasks(rng, 1);
+  const schedule = simulate(tasks);
+  const makespan = schedule.reduce((max, s) => Math.max(max, s.end), 0);
+  const markTime = pickInterestingTime(rng, tasks, schedule, makespan);
+  const { options, correctIndex } = runningOptions(rng, schedule, makespan, markTime);
+  return { tasks, schedule, makespan, kind: 'running', markTime, options, correctIndex, difficulty: 1 };
+}
+
 export function generateTemporalTrials(seed: number): TemporalTrial[] {
   const rng = createRng(seed);
   return RAMP.map((difficulty, i) => {
@@ -253,7 +273,6 @@ export function generateTemporalTrials(seed: number): TemporalTrial[] {
         options,
         correctIndex,
         difficulty,
-        memorizeMs: MEMORIZE_MS[difficulty],
       };
     }
 
@@ -267,7 +286,6 @@ export function generateTemporalTrials(seed: number): TemporalTrial[] {
       options,
       correctIndex,
       difficulty,
-      memorizeMs: MEMORIZE_MS[difficulty],
     };
   });
 }

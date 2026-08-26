@@ -76,7 +76,7 @@ const T: Dict<LandingCopy> = {
     measuresP2:
       'It is not the same thing as seeing pictures in your mind. Plenty of people report vivid mental imagery and still lose a cube after two rotations; plenty of people report almost no imagery at all and rotate it perfectly. Vividness is how the model feels. What this test measures is what the model can do.',
     measuresP3:
-      'Six modules put six different kinds of load on that loop. The shape is always the same: hold a state, apply a change with nothing on screen to lean on, and report where it landed.',
+      'Six modules put six different kinds of load on that loop. The shape is always the same: the problem stays in front of you, the changes only happen in your head, and you report where they landed.',
     loop: ['Generate', 'Hold', 'Transform', 'Predict'],
     pullQuote: 'Vividness is how the model feels. This measures what the model can do.',
 
@@ -91,25 +91,25 @@ const T: Dict<LandingCopy> = {
     howSub: 'Every module, every difficulty level, the same four beats.',
     steps: [
       {
-        kicker: 'Memorize',
-        body: 'A state appears — shapes, a 3D object, a set of relations. A bar counts down while you take it in.',
+        kicker: 'Read the setup',
+        body: 'The starting state and the changes to make appear together — shapes, a cube, a few lines of code, a schedule.',
       },
       {
-        kicker: 'The screen veils it',
-        body: 'The stimulus goes away. From here on it only exists in one place, and that place is your head.',
+        kicker: 'Build the model',
+        body: 'Turn what you read into something you can hold: a picture, a list of values, an order. Nothing to click yet.',
       },
       {
-        kicker: 'Transform',
-        body: 'Instructions arrive: rotate, swap, add, advance. Apply them to the model you are already holding.',
+        kicker: 'Run it in your head',
+        body: 'Apply the changes one by one. The setup never leaves the screen — your head is the only place the state actually changes.',
       },
       {
-        kicker: 'Choose the final state',
-        body: 'Four candidates come back. Exactly one matches where your model ended up.',
+        kicker: 'Answer',
+        body: 'Say where your model ended up. Exactly one of the options matches.',
       },
     ],
     stepLabel: (n) => `STEP ${n}`,
     howNote:
-      'Every answer and its response time is recorded. Difficulty climbs from 1 to 3 inside each module, and speed only counts on the trials you got right.',
+      'Both the answer and how long it took are recorded — the problem is right there, so how fast you can run it is part of the measurement. Difficulty climbs from 1 to 3 inside each module, and speed only counts on the trials you got right.',
 
     beforeEyebrow: 'Before you start',
     beforeTitle: 'Four things worth setting up',
@@ -117,7 +117,7 @@ const T: Dict<LandingCopy> = {
       'A quiet spot. Sound off, phone face down.',
       'About twelve minutes, uninterrupted. There is no pause button.',
       'A desktop with a keyboard is nicer, especially for the last module.',
-      'No notes, no tracing shapes on the screen with a finger. Head only — that is the whole point.',
+      'Do not write it out or trace it with a finger. Run it in your head — that is the whole game.',
     ],
     honestyTag: 'Read this once',
     honesty:
@@ -143,7 +143,7 @@ const T: Dict<LandingCopy> = {
     measuresP2:
       '머릿속에 그림이 선명하게 보이는 것과는 다른 얘기예요. 이미지가 아주 또렷하다는 사람도 큐브를 두 번 돌리면 놓치고, 이미지가 거의 안 보인다는 사람이 정확히 돌려내기도 합니다. 선명함은 모델이 어떻게 느껴지느냐의 문제고, 이 테스트가 재는 건 그 모델로 무엇을 할 수 있느냐입니다.',
     measuresP3:
-      '여섯 개 모듈이 이 고리에 각각 다른 종류의 부담을 겁니다. 방식은 늘 같아요. 상태를 붙잡고, 화면에 기댈 것이 하나도 없는 채로 변화를 적용하고, 어디에 도착했는지 답합니다.',
+      '여섯 개 모듈이 이 고리에 각각 다른 종류의 부담을 겁니다. 방식은 늘 같아요. 문제는 계속 눈앞에 있고, 변화는 머릿속에서만 일어나고, 어디에 도착했는지를 답합니다.',
     loop: ['만들기', '붙잡기', '변형하기', '예측하기'],
     pullQuote: '선명함은 모델이 어떻게 느껴지는지고, 이 테스트가 재는 건 그 모델로 뭘 할 수 있는지입니다.',
 
@@ -158,25 +158,25 @@ const T: Dict<LandingCopy> = {
     howSub: '어떤 모듈이든, 어떤 난이도든 네 박자는 똑같습니다.',
     steps: [
       {
-        kicker: '외우기',
-        body: '도형이든 3D 물체든 관계 목록이든, 상태가 먼저 나옵니다. 게이지가 줄어드는 동안 눈에 담으세요.',
+        kicker: '문제 읽기',
+        body: '시작 상태와 적용할 변화가 함께 나옵니다. 도형이든 큐브든 코드 몇 줄이든 일정표든요.',
       },
       {
-        kicker: '화면이 가려짐',
-        body: '자극이 사라집니다. 이제부터 그건 딱 한 곳에만 있어요. 당신 머릿속입니다.',
+        kicker: '머릿속에 모델 세우기',
+        body: '방금 읽은 걸 붙잡을 수 있는 형태로 만드세요. 그림이든 값 목록이든 순서든. 아직 누를 건 없습니다.',
       },
       {
-        kicker: '머릿속에서 변형',
-        body: '회전, 교체, 추가, 진행 — 지시가 도착합니다. 붙잡고 있던 모델에 그대로 적용하세요.',
+        kicker: '머릿속에서 굴리기',
+        body: '변화를 하나씩 적용합니다. 문제는 화면에서 사라지지 않아요. 상태가 실제로 바뀌는 곳은 당신 머릿속뿐입니다.',
       },
       {
-        kicker: '최종 상태 고르기',
-        body: '후보 네 개가 돌아옵니다. 당신의 모델이 도착한 곳과 맞는 건 정확히 하나입니다.',
+        kicker: '답하기',
+        body: '모델이 도착한 곳을 고르세요. 맞는 건 정확히 하나입니다.',
       },
     ],
     stepLabel: (n) => `${n}단계`,
     howNote:
-      '모든 답과 반응 시간이 기록됩니다. 난이도는 모듈 안에서 1에서 3까지 올라가고, 속도는 맞힌 문제에서만 점수에 들어갑니다.',
+      '답과 걸린 시간이 함께 기록됩니다. 문제가 계속 보이는 만큼, 얼마나 빨리 굴려내는지도 측정의 일부예요. 난이도는 모듈 안에서 1에서 3까지 올라가고, 속도는 맞힌 문제에서만 점수에 들어갑니다.',
 
     beforeEyebrow: '시작하기 전에',
     beforeTitle: '이 네 가지만 맞춰두세요',
@@ -184,7 +184,7 @@ const T: Dict<LandingCopy> = {
       '조용한 자리에서. 소리는 끄고 휴대폰은 엎어두세요.',
       '12분 정도 끊기지 않게. 일시정지 버튼은 없습니다.',
       '키보드 있는 데스크톱이 편합니다. 특히 마지막 모듈에서요.',
-      '메모 금지, 화면에 손가락으로 따라 그리기도 금지. 머리로만 — 그게 이 테스트의 전부입니다.',
+      '적어가며 풀거나 화면에 손가락으로 따라 그리지 마세요. 머릿속에서 굴리는 것 — 그게 이 테스트의 전부입니다.',
     ],
     honestyTag: '한 번만 짚고 갈게요',
     honesty:
@@ -375,22 +375,20 @@ function StepGlyph({ step }: { step: 0 | 1 | 2 | 3 }) {
           <rect x="4" y="5" width="11" height="11" rx="2" />
           <rect x="19" y="5" width="11" height="11" rx="2" />
           <rect x="34" y="5" width="11" height="11" rx="2" />
-          <path d="M4 24h47" strokeOpacity="0.25" strokeWidth="3" />
-          <path d="M4 24h27" strokeWidth="3" />
+          <path d="M4 22h47M4 27h31" strokeOpacity="0.4" />
         </>
       )}
       {step === 1 && (
         <>
-          <rect x="4" y="5" width="47" height="22" rx="3" />
-          <path
-            d="M8 27 30 5M18 27 40 5M28 27 50 5"
-            strokeOpacity="0.4"
-          />
+          <rect x="4" y="5" width="47" height="22" rx="3" strokeOpacity="0.35" />
+          <path d="M9 11h15M9 16h11M9 21h13" strokeOpacity="0.3" />
+          <circle cx="40" cy="16" r="7.5" strokeDasharray="2.5 2.5" />
+          <rect x="36.5" y="12.5" width="7" height="7" rx="1.5" />
         </>
       )}
       {step === 2 && (
         <>
-          <rect x="4" y="5" width="47" height="22" rx="3" strokeDasharray="3 3" strokeOpacity="0.5" />
+          <rect x="4" y="5" width="47" height="22" rx="3" strokeOpacity="0.35" />
           <path d="M17 21a11 11 0 1 1 15-4" />
           <path d="M28.5 20.5 32.5 17l1.5 4.4" />
         </>

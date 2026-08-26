@@ -44,8 +44,8 @@ from the original conversation) is the brand. Light mode default, dark supported
   `font-mono text-xs tracking-widest uppercase`.
 - Shape language: `rounded-xl`/`rounded-2xl` cards, 1px `border-line` borders, generous
   whitespace, no drop-shadow soup (at most `shadow-sm`).
-- Motion: purposeful only (memorize countdowns, veil transitions, staggered reveals,
-  radar draw-in). Respect `prefers-reduced-motion` (global CSS already kills transitions).
+- Motion: purposeful only (answer feedback, staggered reveals, radar draw-in). Respect
+  `prefers-reduced-motion` (global CSS already kills transitions).
 - Copy tone: plain, direct, sentence case, no emoji, no exclamation marks. Buttons say
   what they do ("Start module", not "Go!").
 - Accessibility floor: visible focus (global), labeled icon buttons, keyboard operable,
@@ -57,9 +57,10 @@ from the original conversation) is the brand. Light mode default, dark supported
 - `src/lib/rng.ts` — seeded RNG; **all trial generation must be pure in the seed**
 - `src/lib/scoring.ts`, `src/lib/share.ts`, `src/lib/storage.ts`
 - `src/lib/axisMeta.ts` — axis + profile copy (en/ko)
-- `src/components/ui/trial.tsx` — shared trial UI: `TrialHeader`, `MemorizeBar`, `Veil`,
-  `OptionCard`, `FeedbackFlash`. **All modules use these** for the memorize/hide/answer
-  rhythm so the assessment feels like one instrument.
+- `src/components/ui/trial.tsx` — shared trial UI: `ProblemPanel` (the always-visible
+  problem/spec panel), `TrialHeader`, `OptionCard`, `FeedbackFlash`. **All modules use
+  these** so the assessment feels like one instrument. `MemorizeBar` and `Veil` are
+  deprecated leftovers from the old memorize/hide flow — do not use them in new work.
 - `src/pages/Assessment.tsx` — orchestrates modules; each module gets `seed` and calls
   `onComplete(outcome)` exactly once, with one `TrialOutcome` per trial.
 
@@ -67,11 +68,22 @@ from the original conversation) is the brand. Light mode default, dark supported
 
 Each module lives in `src/modules/<id>/` and exports `<id>Module: ModuleDef` from
 `index.tsx` (replace the stub; keep `id` and update `trialCount`/`baselineRtMs` to match
-reality). Trial loop pattern: generate all trials up-front from `createRng(seed)` →
-for each: **memorize → veil/instructions → options → answer → 600ms feedback → next**.
-`rtMs` starts when answering becomes possible. Difficulty ramps 1→3 across trials and is
-recorded per trial. **Generators must guarantee exactly one correct option and visibly
-distinct distractors** (compare canonical states, not references).
+reality).
+
+**The always-visible principle.** Nothing is hidden from the participant. The problem —
+starting state, the changes to apply, the question — stays on screen inside `ProblemPanel`
+for the entire trial. The only thing that is never shown is the participant's own
+intermediate state: they must run the changes in their head rather than reading a result
+off the screen. There is no memorize phase and no veil (the cognitive-flexibility module is
+the exception to the whole shape: it is a speeded rule-switch task, not a simulation).
+
+Trial loop pattern: generate all trials up-front from `createRng(seed)` → for each:
+**problem + options render together → answer → 600ms feedback → next**. `rtMs` is measured
+from trial render to answer — since the spec is visible the whole time, the measurement is
+how long the mental simulation took, so scoring leans harder on efficiency than it did when
+the stimulus was hidden. Difficulty ramps 1→3 across trials and is recorded per trial.
+**Generators must guarantee exactly one correct option and visibly distinct distractors**
+(compare canonical states, not references).
 
 ## Result semantics
 

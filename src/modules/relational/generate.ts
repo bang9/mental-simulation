@@ -26,9 +26,9 @@ export interface RelationalTrial {
   difficulty: number;
   /** The dimension the question asks about. */
   dim: DimensionId;
-  /** Name indices, most → least on `dim`. The hidden ground truth. */
+  /** Name indices, most → least on `dim`. The ground truth, never shown outright. */
   order: number[];
-  /** Shuffled, mixed-direction statements shown during memorize. */
+  /** Shuffled, mixed-direction statements. They stay on screen for the whole trial. */
   statements: Statement[];
   /** 1-based rank being asked about (1 = the most). */
   rank: number;
@@ -36,24 +36,22 @@ export interface RelationalTrial {
   answer: number;
   /** Name indices offered as options, already shuffled. */
   options: number[];
-  memorizeMs: number;
 }
 
 interface TrialSpec {
   people: number;
   decoy: boolean;
   difficulty: number;
-  memorizeMs: number;
 }
 
-/** 3 people → 4 → 5 + a decoy. Display time grows with the load. */
+/** 3 people → 4 → 5 + an off-dimension decoy the reader has to discard. */
 const SPECS: readonly TrialSpec[] = [
-  { people: 3, decoy: false, difficulty: 1, memorizeMs: 5000 },
-  { people: 3, decoy: false, difficulty: 1, memorizeMs: 5500 },
-  { people: 4, decoy: false, difficulty: 2, memorizeMs: 7000 },
-  { people: 4, decoy: false, difficulty: 2, memorizeMs: 7000 },
-  { people: 5, decoy: true, difficulty: 3, memorizeMs: 9000 },
-  { people: 5, decoy: true, difficulty: 3, memorizeMs: 9000 },
+  { people: 3, decoy: false, difficulty: 1 },
+  { people: 3, decoy: false, difficulty: 1 },
+  { people: 4, decoy: false, difficulty: 2 },
+  { people: 4, decoy: false, difficulty: 2 },
+  { people: 5, decoy: true, difficulty: 3 },
+  { people: 5, decoy: true, difficulty: 3 },
 ];
 
 export const RELATIONAL_TRIAL_COUNT = SPECS.length;
@@ -189,8 +187,18 @@ function buildTrial(rng: Rng, spec: TrialSpec, dim: DimensionId): RelationalTria
     rank: rankIndex + 1,
     answer,
     options,
-    memorizeMs: spec.memorizeMs,
   };
+}
+
+/**
+ * The ungraded warm-up: three people, two statements, no decoy — the smallest
+ * instance where the statements still have to be chained rather than read off.
+ * Seeded off the module seed with its own offset, so it is deterministic but not
+ * a copy of trial 1.
+ */
+export function generatePracticeTrial(seed: number): RelationalTrial {
+  const rng = createRng((seed ^ 0x9e3779b9) >>> 0);
+  return buildTrial(rng, { people: 3, decoy: false, difficulty: 1 }, rng.pick(DIMENSIONS));
 }
 
 /**

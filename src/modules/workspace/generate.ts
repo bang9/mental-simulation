@@ -27,8 +27,6 @@ export const SLOT_LETTERS = ['A', 'B', 'C', 'D', 'E'] as const;
 
 export interface WorkspaceTrial {
   difficulty: number;
-  /** ms the row stays visible before the veil drops. */
-  memorizeMs: number;
   initial: Row;
   ops: Op[];
   options: Row[];
@@ -74,19 +72,23 @@ export function applyAll(row: Row, ops: readonly Op[]): Row {
 
 /* ------------------------------------------------------------ generation -- */
 
-/** Trial ramp: [slots, ops, difficulty]. Shift-all only enters at difficulty 3. */
+/**
+ * Trial ramp: [slots, ops, difficulty]. Shift-all only enters at difficulty 3.
+ *
+ * Nothing is hidden any more — the row and the whole op list stay on screen — so the
+ * load is depth of simulation, not width of memory. Slots stop at 4 and the op count
+ * carries the ramp instead.
+ */
 const PLAN: ReadonlyArray<{ slots: number; opCount: number; difficulty: number }> = [
   { slots: 3, opCount: 2, difficulty: 1 },
   { slots: 3, opCount: 3, difficulty: 1 },
   { slots: 4, opCount: 3, difficulty: 2 },
   { slots: 4, opCount: 4, difficulty: 2 },
-  { slots: 5, opCount: 4, difficulty: 3 },
-  { slots: 5, opCount: 5, difficulty: 3 },
+  { slots: 4, opCount: 5, difficulty: 3 },
+  { slots: 4, opCount: 5, difficulty: 3 },
 ];
 
 export const TRIAL_COUNT = PLAN.length;
-
-const MEMORIZE_MS: Record<number, number> = { 1: 3500, 2: 4200, 3: 5000 };
 
 /** Shapes all distinct where possible; colors varied; no two identical tokens. */
 function makeInitial(rng: Rng, slots: number): Row {
@@ -256,19 +258,29 @@ function buildOptions(rng: Rng, initial: Row, ops: Op[]): { options: Row[]; corr
   return { options, correctIndex: options.findIndex((row) => signature(row) === correctSig) };
 }
 
+function makeTrial(rng: Rng, slots: number, opCount: number, difficulty: number): WorkspaceTrial {
+  const initial = makeInitial(rng, slots);
+  const ops = buildOps(rng, initial, planKinds(rng, opCount, difficulty === 3));
+  const { options, correctIndex } = buildOptions(rng, initial, ops);
+  return { difficulty, initial, ops, options, correctIndex };
+}
+
+/**
+ * The ungraded warm-up: the smallest instance the mechanic still shows up in —
+ * three slots, two ops, no shift. Its difficulty is never recorded.
+ */
+export function generatePractice(rng: Rng): WorkspaceTrial {
+  return makeTrial(rng, 3, 2, 1);
+}
+
 /** Pure in the seed: same seed always yields the same six trials. */
 export function generateTrials(rng: Rng): WorkspaceTrial[] {
-  return PLAN.map(({ slots, opCount, difficulty }) => {
-    const initial = makeInitial(rng, slots);
-    const ops = buildOps(rng, initial, planKinds(rng, opCount, difficulty === 3));
-    const { options, correctIndex } = buildOptions(rng, initial, ops);
-    return {
-      difficulty,
-      memorizeMs: MEMORIZE_MS[difficulty] ?? 4000,
-      initial,
-      ops,
-      options,
-      correctIndex,
-    };
-  });
+  return PLAN.map(({ slots, opCount, difficulty }) => makeTrial(rng, slots, opCount, difficulty));
+}
+
+/** Every state the row passes through: [initial, after op 1, …, final]. */
+export function traceStates(initial: Row, ops: readonly Op[]): Row[] {
+  const states: Row[] = [initial];
+  for (const op of ops) states.push(applyOp(states[states.length - 1], op));
+  return states;
 }

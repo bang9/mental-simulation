@@ -1,5 +1,5 @@
 import type { Mat3, Vec3 } from '../../lib/orientation';
-import { IDENTITY, multiplyMat, orientCells } from '../../lib/orientation';
+import { applyMat, IDENTITY, multiplyMat, orientCells } from '../../lib/orientation';
 
 /* ------------------------------------------------------------------ *
  * The six instructions.
@@ -72,6 +72,49 @@ export const OP_INVERSE: Record<OpId, OpId> = {
   clockwise: 'counterclockwise',
   counterclockwise: 'clockwise',
 };
+
+/* ------------------------------------------------------------------ *
+ * The coloured cube
+ *
+ * Exactly three faces carry a colour; the other three are deliberately
+ * left unspecified, which is what makes "can't know" a real answer.
+ * Normals are the same world axes the instructions are stated in.
+ * ------------------------------------------------------------------ */
+
+export type FaceId = 'top' | 'front' | 'right';
+
+export const FACE_IDS: FaceId[] = ['top', 'front', 'right'];
+
+export const FACE_NORMALS: Record<FaceId, Vec3> = {
+  top: [0, 1, 0],
+  front: [0, 0, 1],
+  right: [1, 0, 0],
+};
+
+export const CUBE_COLORS = ['red', 'blue', 'yellow'] as const;
+
+export type CubeColor = (typeof CUBE_COLORS)[number];
+
+/** Colour on each specified face, before any instruction is applied. */
+export type CubeSpec = Record<FaceId, CubeColor>;
+
+export function sameVec(a: Vec3, b: Vec3): boolean {
+  return a[0] === b[0] && a[1] === b[1] && a[2] === b[2];
+}
+
+/** A rotation that fixes top, front and right fixes every axis: it is the identity. */
+export function isIdentity(m: Mat3): boolean {
+  return FACE_IDS.every((face) => sameVec(applyMat(m, FACE_NORMALS[face]), FACE_NORMALS[face]));
+}
+
+/**
+ * Which specified face ends up pointing along `query` after `total`, or
+ * `null` when one of the three uncoloured faces lands there instead.
+ */
+export function faceLandingOn(total: Mat3, query: FaceId): FaceId | null {
+  const target = FACE_NORMALS[query];
+  return FACE_IDS.find((face) => sameVec(applyMat(total, FACE_NORMALS[face]), target)) ?? null;
+}
 
 /** Fold a sequence of instructions into a single orientation. */
 export function composeOps(ops: readonly OpId[]): Mat3 {

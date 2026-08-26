@@ -4,9 +4,10 @@ import type { Rng } from '../../lib/rng';
 /**
  * Sequential Updating trial generation.
  *
- * A trial is a tiny register machine: 3–4 variables holding small integers, then
- * a run of assignments applied one at a time. The arithmetic is deliberately
- * trivial (single-digit +/-) — the load is carrying the state forward.
+ * A trial is a tiny program: 3–4 variables holding small integers, then a run of
+ * assignments evaluated top to bottom. The whole listing stays on screen; the
+ * arithmetic is deliberately trivial (single-digit +/-) — the work is carrying the
+ * state forward line by line without writing anything down.
  *
  * Everything here is a pure function of the seed: same seed, same six trials.
  */
@@ -35,7 +36,7 @@ export interface SeqTrial {
   /** Difficulty weight recorded on the outcome, 1–3. */
   difficulty: number;
   vars: VarName[];
-  /** states[0] is the memorized start; states[k] is the state after ops[k-1]. */
+  /** states[0] is the printed start; states[k] is the state after ops[k-1]. */
   states: number[][];
   ops: Op[];
   /** Four candidate final states, already shuffled. */
@@ -51,13 +52,17 @@ interface Spec {
   crossMin: number;
 }
 
+/**
+ * The program is fully visible for the whole trial, so nothing here is a memory test —
+ * the ramp buys depth (more lines to carry) rather than more values to hold.
+ */
 const SPECS: readonly Spec[] = [
   { varCount: 3, opCount: 3, difficulty: 1, crossMin: 2 },
   { varCount: 3, opCount: 3, difficulty: 1, crossMin: 2 },
   { varCount: 3, opCount: 4, difficulty: 2, crossMin: 3 },
-  { varCount: 3, opCount: 4, difficulty: 2, crossMin: 3 },
+  { varCount: 4, opCount: 4, difficulty: 2, crossMin: 3 },
   { varCount: 4, opCount: 5, difficulty: 3, crossMin: 4 },
-  { varCount: 4, opCount: 5, difficulty: 3, crossMin: 4 },
+  { varCount: 4, opCount: 6, difficulty: 3, crossMin: 4 },
 ];
 
 export const TRIAL_COUNT = SPECS.length;
@@ -287,7 +292,38 @@ function generateTrial(rng: Rng, spec: Spec, index: number): SeqTrial {
   };
 }
 
-export function generateTrials(seed: number): SeqTrial[] {
+/**
+ * The ungraded warm-up. Hand-written rather than sampled: two variables and two
+ * lines, one of which reads the other variable, which is the smallest program that
+ * still shows what "evaluate against the current values" means. Its options still go
+ * through the shared de-duplicated builder.
+ */
+function generatePractice(rng: Rng): SeqTrial {
+  const vars = ALL_VARS.slice(0, 2);
+  const ops: Op[] = [
+    { target: 0, left: 0, sign: '+', right: { kind: 'const', value: 1 } },
+    { target: 1, left: 1, sign: '+', right: { kind: 'var', idx: 0 } },
+  ];
+  const states: number[][] = [[2, 5]];
+  for (const op of ops) {
+    const current = states[states.length - 1];
+    const next = [...current];
+    next[op.target] = evalOp(op, current);
+    states.push(next);
+  }
+  const { options, correctIndex } = buildOptions(rng, vars, states);
+  return { index: 0, difficulty: 1, vars, states, ops, options, correctIndex };
+}
+
+export interface SeqSet {
+  /** Warm-up trial, never scored. */
+  practice: SeqTrial;
+  /** The six scored trials. */
+  trials: SeqTrial[];
+}
+
+export function generateTrials(seed: number): SeqSet {
   const rng = createRng(seed);
-  return SPECS.map((spec, i) => generateTrial(rng, spec, i));
+  const practice = generatePractice(rng);
+  return { practice, trials: SPECS.map((spec, i) => generateTrial(rng, spec, i)) };
 }
